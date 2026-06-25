@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共同空閒時間調查</title>
+<style>
+  :root{
+    --base:16px;
+    --green:#2e7d32; --green-bg:#e8f5e9;
+    --red:#c62828; --red-bg:#ffebee;
+    --blue:#1565c0; --blue-bg:#e3f2fd;
+    --gray:#666; --line:#ddd; --bg:#fafafa;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+    font-size:var(--base); margin:0; background:var(--bg); color:#222;
+    line-height:1.5;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:16px;}
+  header{text-align:center; margin-bottom:12px;}
+  header h1{font-size:1.5rem; margin:0 0 4px;}
+  .survey-id{font-size:.9rem; color:var(--gray);}
+  .panel{
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:16px; margin-bottom:14px;
+  }
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  label{font-weight:bold;}
+  input[type=text]{
+    font-size:1rem; padding:9px 12px; border:1px solid var(--line);
+    border-radius:8px; flex:1; min-width:140px;
+  }
+  button{
+    font-size:1rem; padding:9px 16px; border:none; border-radius:8px;
+    cursor:pointer; font-weight:bold;
+  }
+  .btn-primary{background:var(--blue); color:#fff;}
+  .btn-green{background:var(--green); color:#fff;}
+  .btn-gray{background:#eee; color:#333;}
+  .mode-tabs{display:flex; gap:8px; margin-bottom:10px;}
+  .mode-tabs button{flex:1; background:#eee; color:#333;}
+  .mode-tabs button.active{background:var(--blue); color:#fff;}
+  .hint{font-size:.85rem; color:var(--gray); margin-top:8px;}
+  .cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .cal-head button{background:#eee; color:#333; padding:8px 14px;}
+  .cal-head .month-label{font-size:1.2rem; font-weight:bold;}
+  table.cal{width:100%; border-collapse:collapse; table-layout:fixed;}
+  table.cal th{
+    padding:6px 2px; font-size:.85rem; color:var(--gray);
+    border-bottom:2px solid var(--line);
+  }
+  table.cal td{
+    border:1px solid var(--line); vertical-align:top; height:84px;
+    padding:3px; cursor:pointer; position:relative; transition:background .1s;
+  }
+  table.cal td.empty{background:#f5f5f5; cursor:default;}
+  table.cal td:not(.empty):hover{background:#f0f7ff;}
+  .daynum{font-size:.95rem; font-weight:bold;}
+  td.sun .daynum{color:var(--red);} td.sat .daynum{color:var(--blue);}
+  .badge{
+    display:inline-block; font-size:.7rem; padding:1px 5px; border-radius:6px;
+    margin-top:2px; line-height:1.3;
+  }
+  .badge-allfree{background:var(--green-bg); color:var(--green); font-weight:bold;}
+  .badge-busy{background:var(--red-bg); color:var(--red);}
+  .badge-event{background:var(--blue-bg); color:var(--blue); display:block; font-weight:bold; margin-top:2px;}
+  .me-busy{background:var(--red-bg) !important;}
+  .day-detail{font-size:.68rem; color:var(--gray); margin-top:2px; word-break:break-all;}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:.85rem; margin-top:10px; color:var(--gray);}
+  .legend span{display:flex; align-items:center; gap:5px;}
+  .dot{width:12px; height:12px; border-radius:3px; display:inline-block;}
+  .status{font-size:.85rem; padding:6px 0; min-height:1.2em;}
+  .status.ok{color:var(--green);} .status.err{color:var(--red);}
+  .setup-warning{
+    background:#fff3e0; border:1px solid #ffb74d; border-radius:10px;
+    padding:16px; margin-bottom:14px; font-size:.95rem;
+  }
+  .setup-warning code{background:#fff; padding:1px 5px; border-radius:4px;}
+  .summary-box{font-size:.92rem;}
+  .summary-box ul{margin:6px 0; padding-left:20px;}
+  @media(max-width:600px){
+    table.cal td{height:68px;}
+    .badge,.day-detail{font-size:.62rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📅 共同空閒時間調查</h1>
+    <div class="survey-id" id="surveyIdLabel"></div>
+  </header>
+
+  <div id="setupWarning" class="setup-warning" style="display:none;">
+    ⚠️ <b>尚未設定 Firebase 連線。</b>系統目前無法共享資料。請依照另外提供的「設定教學」,
+    把你的 Firebase 設定貼到本檔案 <code>firebaseConfig</code> 區塊,再重新發布。
+    （未設定前,以下操作只會存在你自己的瀏覽器,別人看不到。）
+  </div>
+
+  <!-- 身分 -->
+  <div class="panel">
+    <div class="row">
+      <label for="nameInput">你的名字：</label>
+      <input type="text" id="nameInput" placeholder="輸入後按「進入」" autocomplete="off">
+      <button class="btn-primary" id="enterBtn">進入</button>
+    </div>
+    <div class="hint">填一次就好。同一個名字會對應到同一份登記,換裝置也用相同名字即可。</div>
+  </div>
+
+  <!-- 模式切換 -->
+  <div class="panel" id="mainPanel" style="display:none;">
+    <div class="mode-tabs">
+      <button id="tabBusy" class="active" data-mode="busy">🙅 登記我沒空的日子</button>
+      <button id="tabEvent" data-mode="event">📌 登錄活動日期</button>
+    </div>
+    <div id="modeHint" class="hint">
+      點月曆上的日期 = 標記「我這天沒空」,再點一次取消。
+    </div>
+
+    <div class="cal-head">
+      <button id="prevMonth">‹ 上個月</button>
+      <span class="month-label" id="monthLabel"></span>
+      <button id="nextMonth">下個月 ›</button>
+    </div>
+
+    <table class="cal">
+      <thead><tr>
+        <th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th>
+      </tr></thead>
+      <tbody id="calBody"></tbody>
+    </table>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--green-bg);border:1px solid var(--green)"></span>全員都有空</span>
+      <span><span class="dot" style="background:var(--red-bg);border:1px solid var(--red)"></span>有人沒空</span>
+      <span><span class="dot" style="background:var(--blue-bg);border:1px solid var(--blue)"></span>有活動</span>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- 彙整 -->
+  <div class="panel summary-box" id="summaryPanel" style="display:none;">
+    <b>📊 本月「大家都有空」的日子：</b>
+    <div id="summaryContent">—</div>
+  </div>
+</div>
+
+<!-- ============ Firebase ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 把你從 Firebase 拿到的設定貼在這裡（見「設定教學」） ★
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+const firebaseConfig = {
+  apiKey: "AIzaSyCC8-c1jkDZLdOrfNmi09OWDptsI9JGknQ",
+  authDomain: "time-survey-b7617.firebaseapp.com",
+  databaseURL: "https://time-survey-b7617-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "time-survey-b7617"
+};
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+
+const isConfigured = !firebaseConfig.apiKey.includes("貼上");
+let db = null;
+if (isConfigured) {
+  const app = initializeApp(firebaseConfig);
+  db = getDatabase(app);
+} else {
+  document.getElementById("setupWarning").style.display = "block";
+}
+
+/* ---------- 狀態 ---------- */
+const params = new URLSearchParams(location.search);
+const surveyId = params.get("id") || "default";
+document.getElementById("surveyIdLabel").textContent = "調查代碼：" + surveyId;
+
+let myName = localStorage.getItem("tcal_name_" + surveyId) || "";
+let mode = "busy";
+let viewYear, viewMonth; // month: 0-11
+let data = { busy: {}, events: {} }; // busy: {date:{name:true}}, events:{date:title}
+
+const today = new Date();
+viewYear = today.getFullYear();
+viewMonth = today.getMonth();
+
+/* ---------- 本機後備儲存（未設定 Firebase 時） ---------- */
+function localKey(){ return "tcal_data_" + surveyId; }
+function loadLocal(){
+  try{ return JSON.parse(localStorage.getItem(localKey())) || {busy:{},events:{}}; }
+  catch{ return {busy:{},events:{}}; }
+}
+function saveLocal(){ localStorage.setItem(localKey(), JSON.stringify(data)); }
+
+/* ---------- 讀取資料 ---------- */
+function subscribe(){
+  if (db){
+    onValue(ref(db, "surveys/" + surveyId), snap=>{
+      const v = snap.val() || {};
+      data.busy = v.busy || {};
+      data.events = v.events || {};
+      render();
+    });
+  } else {
+    data = loadLocal();
+    render();
+  }
+}
+
+/* ---------- 寫入 ---------- */
+function setBusy(date, on){
+  if (db){
+    const r = ref(db, `surveys/${surveyId}/busy/${date}/${myName}`);
+    on ? set(r, true) : remove(r);
+  } else {
+    data.busy[date] = data.busy[date] || {};
+    if(on) data.busy[date][myName] = true; else delete data.busy[date][myName];
+    if(Object.keys(data.busy[date]).length===0) delete data.busy[date];
+    saveLocal(); render();
+  }
+}
+function setEvent(date, title){
+  if (db){
+    const r = ref(db, `surveys/${surveyId}/events/${date}`);
+    title ? set(r, title) : remove(r);
+  } else {
+    if(title) data.events[date] = title; else delete data.events[date];
+    saveLocal(); render();
+  }
+}
+
+/* ---------- UI 綁定 ---------- */
+const nameInput = document.getElementById("nameInput");
+nameInput.value = myName;
+document.getElementById("enterBtn").onclick = enter;
+nameInput.addEventListener("keydown", e=>{ if(e.key==="Enter") enter(); });
+function enter(){
+  const n = nameInput.value.trim();
+  if(!n){ flash("請先輸入名字", true); return; }
+  myName = n;
+  localStorage.setItem("tcal_name_"+surveyId, n);
+  document.getElementById("mainPanel").style.display = "block";
+  document.getElementById("summaryPanel").style.display = "block";
+  render();
+}
+if (myName){ document.getElementById("mainPanel").style.display="block";
+             document.getElementById("summaryPanel").style.display="block"; }
+
+document.getElementById("tabBusy").onclick = ()=>switchMode("busy");
+document.getElementById("tabEvent").onclick = ()=>switchMode("event");
+function switchMode(m){
+  mode = m;
+  document.getElementById("tabBusy").classList.toggle("active", m==="busy");
+  document.getElementById("tabEvent").classList.toggle("active", m==="event");
+  document.getElementById("modeHint").textContent = m==="busy"
+    ? "點月曆上的日期 = 標記「我這天沒空」,再點一次取消。"
+    : "點月曆上的日期 = 登錄/修改活動名稱,清空則取消活動。";
+}
+
+document.getElementById("prevMonth").onclick = ()=>{ shiftMonth(-1); };
+document.getElementById("nextMonth").onclick = ()=>{ shiftMonth(1); };
+function shiftMonth(d){
+  viewMonth += d;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  render();
+}
+
+/* ---------- 渲染 ---------- */
+function pad(n){return String(n).padStart(2,"0");}
+function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`;}
+
+function render(){
+  document.getElementById("monthLabel").textContent = `${viewYear} 年 ${viewMonth+1} 月`;
+  const first = new Date(viewYear, viewMonth, 1).getDay();
+  const days = new Date(viewYear, viewMonth+1, 0).getDate();
+  const body = document.getElementById("calBody");
+  body.innerHTML = "";
+  let row = document.createElement("tr");
+  for(let i=0;i<first;i++) row.appendChild(cell(null));
+  for(let d=1; d<=days; d++){
+    if((first + d -1) % 7 === 0 && d!==1){ body.appendChild(row); row=document.createElement("tr"); }
+    row.appendChild(cell(d));
+  }
+  body.appendChild(row);
+  renderSummary(days);
+}
+
+function cell(d){
+  const td = document.createElement("td");
+  if(d===null){ td.className="empty"; return td; }
+  const key = dateKey(viewYear, viewMonth, d);
+  const dow = new Date(viewYear, viewMonth, d).getDay();
+  if(dow===0) td.classList.add("sun");
+  if(dow===6) td.classList.add("sat");
+
+  const busyNames = Object.keys(data.busy[key] || {});
+  const iAmBusy = myName && busyNames.includes(myName);
+  if(iAmBusy) td.classList.add("me-busy");
+
+  let html = `<span class="daynum">${d}</span>`;
+  if(data.events[key]) html += `<span class="badge badge-event">📌${data.events[key]}</span>`;
+  if(busyNames.length===0){
+    html += `<br><span class="badge badge-allfree">全員OK</span>`;
+  } else {
+    html += `<br><span class="badge badge-busy">${busyNames.length} 人沒空</span>`;
+    html += `<div class="day-detail">${busyNames.join("、")}</div>`;
+  }
+  td.innerHTML = html;
+
+  td.onclick = ()=>{
+    if(!myName){ flash("請先在上方輸入名字並按「進入」", true); return; }
+    if(mode==="busy"){
+      setBusy(key, !iAmBusy);
+    } else {
+      const cur = data.events[key] || "";
+      const t = prompt(`登錄 ${key} 的活動名稱（清空可取消）：`, cur);
+      if(t!==null) setEvent(key, t.trim());
+    }
+  };
+  return td;
+}
+
+function renderSummary(days){
+  const free = [];
+  for(let d=1; d<=days; d++){
+    const key = dateKey(viewYear, viewMonth, d);
+    if(!(data.busy[key] && Object.keys(data.busy[key]).length>0)) free.push(d);
+  }
+  const el = document.getElementById("summaryContent");
+  if(free.length===days){
+    el.innerHTML = "目前還沒有人登記沒空,整個月大家都有空 🎉";
+  } else if(free.length===0){
+    el.innerHTML = "本月每天都至少有一人沒空。";
+  } else {
+    el.innerHTML = `<ul><li>${free.map(d=>`${viewMonth+1}/${d}`).join("、")}</li></ul>`;
+  }
+}
+
+function flash(msg, isErr){
+  const s = document.getElementById("status");
+  s.textContent = msg;
+  s.className = "status " + (isErr ? "err":"ok");
+  setTimeout(()=>{ s.textContent=""; }, 2500);
+}
+
+subscribe();
+</script>
+</body>
+</html>
