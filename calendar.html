@@ -6,7 +6,7 @@
 <title>共同空閒時間調查</title>
 <style>
   :root{
-    --base:16px;
+    --base:18px;
     --green:#2e7d32; --green-bg:#e8f5e9;
     --red:#c62828; --red-bg:#ffebee;
     --blue:#1565c0; --blue-bg:#e3f2fd;
@@ -18,71 +18,75 @@
     font-size:var(--base); margin:0; background:var(--bg); color:#222;
     line-height:1.5;
   }
-  .wrap{max-width:900px; margin:0 auto; padding:16px;}
+  .wrap{max-width:920px; margin:0 auto; padding:16px;}
   header{text-align:center; margin-bottom:12px;}
-  header h1{font-size:1.5rem; margin:0 0 4px;}
-  .survey-id{font-size:.9rem; color:var(--gray);}
+  header h1{font-size:1.7rem; margin:0 0 6px;}
+  .survey-id{font-size:1rem; color:var(--gray);}
   .panel{
     background:#fff; border:1px solid var(--line); border-radius:10px;
-    padding:16px; margin-bottom:14px;
+    padding:18px; margin-bottom:14px;
   }
   .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
   label{font-weight:bold;}
   input[type=text]{
-    font-size:1rem; padding:9px 12px; border:1px solid var(--line);
-    border-radius:8px; flex:1; min-width:140px;
+    font-size:1.05rem; padding:11px 14px; border:1px solid var(--line);
+    border-radius:8px; flex:1; min-width:150px;
   }
   button{
-    font-size:1rem; padding:9px 16px; border:none; border-radius:8px;
+    font-size:1.05rem; padding:11px 18px; border:none; border-radius:8px;
     cursor:pointer; font-weight:bold;
   }
   .btn-primary{background:var(--blue); color:#fff;}
   .btn-green{background:var(--green); color:#fff;}
   .btn-gray{background:#eee; color:#333;}
-  .mode-tabs{display:flex; gap:8px; margin-bottom:10px;}
+  .greet{font-size:1.1rem;}
+  .greet b{color:var(--blue);}
+  .link-small{font-size:.95rem; background:none; color:var(--gray); text-decoration:underline; padding:4px 0;}
+  .mode-tabs{display:flex; gap:8px; margin-bottom:12px;}
   .mode-tabs button{flex:1; background:#eee; color:#333;}
   .mode-tabs button.active{background:var(--blue); color:#fff;}
-  .hint{font-size:.85rem; color:var(--gray); margin-top:8px;}
-  .cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
-  .cal-head button{background:#eee; color:#333; padding:8px 14px;}
-  .cal-head .month-label{font-size:1.2rem; font-weight:bold;}
+  .hint{font-size:.95rem; color:var(--gray); margin-top:8px;}
+  .cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .cal-head button{background:#eee; color:#333; padding:9px 16px;}
+  .cal-head button:disabled{opacity:0; pointer-events:none;}
+  .cal-head .month-label{font-size:1.35rem; font-weight:bold;}
   table.cal{width:100%; border-collapse:collapse; table-layout:fixed;}
   table.cal th{
-    padding:6px 2px; font-size:.85rem; color:var(--gray);
+    padding:8px 2px; font-size:.95rem; color:var(--gray);
     border-bottom:2px solid var(--line);
   }
   table.cal td{
-    border:1px solid var(--line); vertical-align:top; height:84px;
-    padding:3px; cursor:pointer; position:relative; transition:background .1s;
+    border:1px solid var(--line); vertical-align:top; height:90px;
+    padding:4px; cursor:pointer; position:relative; transition:background .1s;
   }
   table.cal td.empty{background:#f5f5f5; cursor:default;}
   table.cal td:not(.empty):hover{background:#f0f7ff;}
-  .daynum{font-size:.95rem; font-weight:bold;}
+  .daynum{font-size:1.05rem; font-weight:bold;}
   td.sun .daynum{color:var(--red);} td.sat .daynum{color:var(--blue);}
   .badge{
-    display:inline-block; font-size:.7rem; padding:1px 5px; border-radius:6px;
-    margin-top:2px; line-height:1.3;
+    display:inline-block; font-size:.78rem; padding:2px 6px; border-radius:6px;
+    margin-top:3px; line-height:1.3;
   }
   .badge-allfree{background:var(--green-bg); color:var(--green); font-weight:bold;}
   .badge-busy{background:var(--red-bg); color:var(--red);}
-  .badge-event{background:var(--blue-bg); color:var(--blue); display:block; font-weight:bold; margin-top:2px;}
+  .badge-event{background:var(--blue-bg); color:var(--blue); display:block; font-weight:bold; margin-top:3px;}
   .me-busy{background:var(--red-bg) !important;}
-  .day-detail{font-size:.68rem; color:var(--gray); margin-top:2px; word-break:break-all;}
-  .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:.85rem; margin-top:10px; color:var(--gray);}
-  .legend span{display:flex; align-items:center; gap:5px;}
-  .dot{width:12px; height:12px; border-radius:3px; display:inline-block;}
-  .status{font-size:.85rem; padding:6px 0; min-height:1.2em;}
+  .day-detail{font-size:.74rem; color:var(--gray); margin-top:2px; word-break:break-all;}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; font-size:.95rem; margin-top:12px; color:var(--gray);}
+  .legend span{display:flex; align-items:center; gap:6px;}
+  .dot{width:14px; height:14px; border-radius:3px; display:inline-block;}
+  .status{font-size:.95rem; padding:6px 0; min-height:1.2em;}
   .status.ok{color:var(--green);} .status.err{color:var(--red);}
   .setup-warning{
     background:#fff3e0; border:1px solid #ffb74d; border-radius:10px;
-    padding:16px; margin-bottom:14px; font-size:.95rem;
+    padding:18px; margin-bottom:14px; font-size:1.02rem;
   }
   .setup-warning code{background:#fff; padding:1px 5px; border-radius:4px;}
-  .summary-box{font-size:.92rem;}
-  .summary-box ul{margin:6px 0; padding-left:20px;}
+  .summary-box{font-size:1.02rem;}
+  .summary-box ul{margin:6px 0; padding-left:22px;}
   @media(max-width:600px){
-    table.cal td{height:68px;}
-    .badge,.day-detail{font-size:.62rem;}
+    table.cal td{height:74px;}
+    .badge,.day-detail{font-size:.68rem;}
   }
 </style>
 </head>
@@ -94,19 +98,27 @@
   </header>
 
   <div id="setupWarning" class="setup-warning" style="display:none;">
-    ⚠️ <b>尚未設定 Firebase 連線。</b>系統目前無法共享資料。請依照另外提供的「設定教學」,
+    ⚠️ <b>尚未設定 Firebase 連線。</b>系統目前無法共享資料。請依照「設定教學」,
     把你的 Firebase 設定貼到本檔案 <code>firebaseConfig</code> 區塊,再重新發布。
     （未設定前,以下操作只會存在你自己的瀏覽器,別人看不到。）
   </div>
 
-  <!-- 身分 -->
-  <div class="panel">
+  <!-- 身分(進入前) -->
+  <div class="panel" id="namePanel">
     <div class="row">
       <label for="nameInput">你的名字：</label>
       <input type="text" id="nameInput" placeholder="輸入後按「進入」" autocomplete="off">
       <button class="btn-primary" id="enterBtn">進入</button>
     </div>
-    <div class="hint">填一次就好。同一個名字會對應到同一份登記,換裝置也用相同名字即可。</div>
+    <div class="hint">填一次就好。換裝置時用相同名字即可對應到同一份登記。</div>
+  </div>
+
+  <!-- 身分(進入後) -->
+  <div class="panel" id="greetPanel" style="display:none;">
+    <div class="row" style="justify-content:space-between;">
+      <span class="greet">目前以 <b id="greetName"></b> 的身分填寫</span>
+      <button class="link-small" id="switchUserBtn">不是我？切換身分</button>
+    </div>
   </div>
 
   <!-- 模式切換 -->
@@ -157,10 +169,10 @@ import { getDatabase, ref, onValue, set, remove }
 // ★ 把你從 Firebase 拿到的設定貼在這裡（見「設定教學」） ★
 // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 const firebaseConfig = {
-  apiKey: "AIzaSyCC8-c1jkDZLdOrfNmi09OWDptsI9JGknQ",
-  authDomain: "time-survey-b7617.firebaseapp.com",
-  databaseURL: "https://time-survey-b7617-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "time-survey-b7617"
+  apiKey: "貼上你的_API_KEY",
+  authDomain: "貼上你的.firebaseapp.com",
+  databaseURL: "貼上你的_DATABASE_URL",
+  projectId: "貼上你的_PROJECT_ID"
 };
 // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 
@@ -173,21 +185,38 @@ if (isConfigured) {
   document.getElementById("setupWarning").style.display = "block";
 }
 
-/* ---------- 狀態 ---------- */
+/* ---------- 網址參數 ---------- */
 const params = new URLSearchParams(location.search);
 const surveyId = params.get("id") || "default";
-document.getElementById("surveyIdLabel").textContent = "調查代碼：" + surveyId;
+document.getElementById("surveyIdLabel").textContent = "調查事由：" + surveyId;
 
+// 調查月份範圍：?from=2026-09&to=2026-10（含起訖月）。未指定則不限制。
+function parseYM(s){
+  if(!s) return null;
+  const m = /^(\d{4})-(\d{1,2})$/.exec(s.trim());
+  if(!m) return null;
+  return { y:+m[1], mo:+m[2]-1 }; // mo:0-11
+}
+const fromYM = parseYM(params.get("from"));
+const toYM   = parseYM(params.get("to"));
+
+/* ---------- 狀態 ---------- */
 let myName = localStorage.getItem("tcal_name_" + surveyId) || "";
 let mode = "busy";
-let viewYear, viewMonth; // month: 0-11
-let data = { busy: {}, events: {} }; // busy: {date:{name:true}}, events:{date:title}
+let viewYear, viewMonth;
+let data = { busy: {}, events: {} };
 
 const today = new Date();
-viewYear = today.getFullYear();
-viewMonth = today.getMonth();
+// 起始月份：有設定範圍就從範圍起點開始,否則從本月
+if (fromYM){ viewYear = fromYM.y; viewMonth = fromYM.mo; }
+else { viewYear = today.getFullYear(); viewMonth = today.getMonth(); }
 
-/* ---------- 本機後備儲存（未設定 Firebase 時） ---------- */
+/* ---------- 月份範圍判斷 ---------- */
+function ymIndex(y,m){ return y*12 + m; }
+function atOrBeforeStart(){ return fromYM && ymIndex(viewYear,viewMonth) <= ymIndex(fromYM.y,fromYM.mo); }
+function atOrAfterEnd(){ return toYM && ymIndex(viewYear,viewMonth) >= ymIndex(toYM.y,toYM.mo); }
+
+/* ---------- 本機後備儲存 ---------- */
 function localKey(){ return "tcal_data_" + surveyId; }
 function loadLocal(){
   try{ return JSON.parse(localStorage.getItem(localKey())) || {busy:{},events:{}}; }
@@ -232,23 +261,46 @@ function setEvent(date, title){
   }
 }
 
-/* ---------- UI 綁定 ---------- */
+/* ---------- 進入 / 切換身分 ---------- */
 const nameInput = document.getElementById("nameInput");
 nameInput.value = myName;
 document.getElementById("enterBtn").onclick = enter;
 nameInput.addEventListener("keydown", e=>{ if(e.key==="Enter") enter(); });
+
+function showEntered(){
+  document.getElementById("namePanel").style.display = "none";
+  document.getElementById("greetPanel").style.display = "block";
+  document.getElementById("greetName").textContent = myName;
+  document.getElementById("mainPanel").style.display = "block";
+  document.getElementById("summaryPanel").style.display = "block";
+}
+function showNameEntry(){
+  document.getElementById("namePanel").style.display = "block";
+  document.getElementById("greetPanel").style.display = "none";
+  document.getElementById("mainPanel").style.display = "none";
+  document.getElementById("summaryPanel").style.display = "none";
+  nameInput.focus();
+}
 function enter(){
   const n = nameInput.value.trim();
   if(!n){ flash("請先輸入名字", true); return; }
   myName = n;
   localStorage.setItem("tcal_name_"+surveyId, n);
-  document.getElementById("mainPanel").style.display = "block";
-  document.getElementById("summaryPanel").style.display = "block";
+  showEntered();
   render();
 }
-if (myName){ document.getElementById("mainPanel").style.display="block";
-             document.getElementById("summaryPanel").style.display="block"; }
+document.getElementById("switchUserBtn").onclick = ()=>{
+  if(confirm("切換身分後,你會以新名字填寫(不會刪除原本的登記)。確定切換?")){
+    localStorage.removeItem("tcal_name_"+surveyId);
+    myName = "";
+    nameInput.value = "";
+    showNameEntry();
+  }
+};
 
+if (myName){ showEntered(); } else { showNameEntry(); }
+
+/* ---------- 模式 ---------- */
 document.getElementById("tabBusy").onclick = ()=>switchMode("busy");
 document.getElementById("tabEvent").onclick = ()=>switchMode("event");
 function switchMode(m){
@@ -260,8 +312,9 @@ function switchMode(m){
     : "點月曆上的日期 = 登錄/修改活動名稱,清空則取消活動。";
 }
 
-document.getElementById("prevMonth").onclick = ()=>{ shiftMonth(-1); };
-document.getElementById("nextMonth").onclick = ()=>{ shiftMonth(1); };
+/* ---------- 換月(受範圍限制) ---------- */
+document.getElementById("prevMonth").onclick = ()=>{ if(!atOrBeforeStart()) shiftMonth(-1); };
+document.getElementById("nextMonth").onclick = ()=>{ if(!atOrAfterEnd()) shiftMonth(1); };
 function shiftMonth(d){
   viewMonth += d;
   if(viewMonth<0){viewMonth=11;viewYear--;}
@@ -275,6 +328,10 @@ function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`;}
 
 function render(){
   document.getElementById("monthLabel").textContent = `${viewYear} 年 ${viewMonth+1} 月`;
+  // 邊界時隱藏上/下月鈕
+  document.getElementById("prevMonth").disabled = atOrBeforeStart();
+  document.getElementById("nextMonth").disabled = atOrAfterEnd();
+
   const first = new Date(viewYear, viewMonth, 1).getDay();
   const days = new Date(viewYear, viewMonth+1, 0).getDate();
   const body = document.getElementById("calBody");
@@ -312,7 +369,7 @@ function cell(d){
   td.innerHTML = html;
 
   td.onclick = ()=>{
-    if(!myName){ flash("請先在上方輸入名字並按「進入」", true); return; }
+    if(!myName){ flash("請先輸入名字並按「進入」", true); return; }
     if(mode==="busy"){
       setBusy(key, !iAmBusy);
     } else {
